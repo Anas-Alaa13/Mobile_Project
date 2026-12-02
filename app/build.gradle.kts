@@ -57,7 +57,7 @@ dependencies {
 // الأيقونات (Delete, Add, ...)
     implementation("androidx.compose.material:material-icons-extended")
 
-
+    testImplementation("org.mockito:mockito-core:5.14.2")
 
 
 }
