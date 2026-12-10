@@ -24,4 +24,10 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE id = :taskId")
     suspend fun getTaskById(taskId: Long): Task?
+//phase 2
+    @Query("SELECT * FROM tasks")
+    suspend fun getAllTasksOnce(): List<Task>
+
+    @Query("SELECT * FROM tasks WHERE title LIKE '%' || :query || '%'")
+    suspend fun searchTasksByTitle(query: String): List<Task>
 }
