@@ -95,4 +95,30 @@ class ToolExecutorTest {
 
         assertFalse(json.optBoolean("ok", true))
     }
+
+    @Test
+    fun `complete_task marks an existing task completed`() = runTest {
+        val task = Task(id = 7L, title = "Study", isCompleted = false)
+        `when`(repository.getTaskById(7L)).thenReturn(task)
+
+        val result = executor.execute(ToolCall("complete_task", JSONObject().put("id", 7L)))
+        val json = JSONObject(result)
+
+        assertTrue(json.optBoolean("ok", false))
+        assertTrue(json.getBoolean("completed"))
+        verify(repository).updateTask(task.copy(isCompleted = true))
+    }
+
+    @Test
+    fun `complete_task with completed false reopens the task`() = runTest {
+        val task = Task(id = 7L, title = "Study", isCompleted = true)
+        `when`(repository.getTaskById(7L)).thenReturn(task)
+
+        val args = JSONObject().put("id", 7L).put("completed", false)
+        val json = JSONObject(executor.execute(ToolCall("complete_task", args)))
+
+        assertTrue(json.optBoolean("ok", false))
+        assertFalse(json.getBoolean("completed"))
+        verify(repository).updateTask(task.copy(isCompleted = false))
+    }
 }
