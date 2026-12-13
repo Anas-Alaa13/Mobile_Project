@@ -53,13 +53,19 @@ object AgentTools {
         ),
         ToolSpec(
             name = "complete_task",
-            description = "Mark an existing task as completed using its id.",
+            description = "Mark an existing task as completed (or back to not completed) using its id.",
             params = listOf(
                 ToolParam(
                     name = "id",
                     type = "integer",
                     description = "Existing task ID.",
                     required = true
+                ),
+                ToolParam(
+                    name = "completed",
+                    type = "boolean",
+                    description = "true (default) marks the task completed, false marks it not completed.",
+                    required = false
                 )
             )
         ),
