@@ -1,17 +1,32 @@
 # flutter_todo
 
-A new Flutter project.
+Flutter version of the To-Do app: a standalone project (separate from the Android `app/` module).
 
-## Getting Started
+## Features
+- Task list with checkbox, delete (with confirmation), filters (All / Active / Completed) and an empty state
+- Add / edit screen with title validation, priority and description
+- Details screen with edit and delete
+- Local storage with **sqflite** (data survives closing the app)
+- State management with **Provider** (`ChangeNotifier`)
+- Material 3, same indigo seed colour (`#4355B9`) as the Android app
 
-This project is a starting point for a Flutter application.
+## Run
+```
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Test
+```
+flutter test
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Structure (`lib/`)
+```
+models/      Task (toMap / fromMap)
+data/        TaskStore (interface) + TaskDatabase (sqflite)
+providers/   TaskProvider (list, filter, add/update/delete, notifyListeners)
+screens/     task_list_screen, add_edit_screen, details_screen
+widgets/     task_card, confirm_delete
+main.dart    app entry, theme, Provider setup
+```
