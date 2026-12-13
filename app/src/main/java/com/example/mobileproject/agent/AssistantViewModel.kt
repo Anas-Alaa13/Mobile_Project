@@ -35,6 +35,7 @@ class AssistantViewModel(
         val cleanedText = text.trim()
         if (cleanedText.isEmpty() || _isLoading.value) return
 
+        val historySizeBefore = history.size
         history += ChatMessage.User(cleanedText)
         _messages.update { current ->
             current + UiMessage(
@@ -57,6 +58,8 @@ class AssistantViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
+                // Drop the half-finished exchange so the next request starts from a valid history.
+                while (history.size > historySizeBefore) history.removeAt(history.lastIndex)
                 _messages.update { current ->
                     current + UiMessage(
                         text = error.message ?: "Something went wrong. Please try again.",
