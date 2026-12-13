@@ -21,6 +21,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -29,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -78,7 +80,8 @@ fun TaskListScreen(
     viewModel: TaskViewModel,
     onAddClick: () -> Unit,
     onTaskClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAssistantClick: () -> Unit = {}
 ) {
     // Lifecycle-aware: collection stops while the app is in the background.
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
@@ -89,6 +92,7 @@ fun TaskListScreen(
         onTaskClick = onTaskClick,
         onToggleCompleted = viewModel::toggleTaskCompletion,
         onDeleteTask = viewModel::deleteTask,
+        onAssistantClick = onAssistantClick,
         modifier = modifier
     )
 }
@@ -105,7 +109,8 @@ internal fun TaskListContent(
     onTaskClick: (Long) -> Unit,
     onToggleCompleted: (Long) -> Unit,
     onDeleteTask: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAssistantClick: () -> Unit = {}
 ) {
     // UI-only state (survives rotation thanks to rememberSaveable).
     var selectedFilter by rememberSaveable { mutableStateOf(TaskFilter.ALL) }
@@ -123,7 +128,16 @@ internal fun TaskListContent(
 
     Scaffold(
         modifier = modifier,
-        topBar = { CenterAlignedTopAppBar(title = { Text("My Tasks") }) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("My Tasks") },
+                actions = {
+                    IconButton(onClick = onAssistantClick) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = "Assistant")
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddClick,
