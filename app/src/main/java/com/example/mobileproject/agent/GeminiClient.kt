@@ -65,15 +65,20 @@ class GeminiClient(
     // Network work must not run on the main thread, hence Dispatchers.IO.
     override suspend fun generate(history: List<ChatMessage>, tools: List<ToolSpec>): LlmReply =
         withContext(Dispatchers.IO) {
-            if (apiKey.isBlank()) {
-                throw LlmException("Missing API key. Add LLM_API_KEY to local.properties and rebuild the app.")
+            val trimmedKey = apiKey.trim()
+            if (trimmedKey.isEmpty() ||
+                trimmedKey == "put_your_key_here" ||
+                trimmedKey == "ضع_المفتاح_هنا" ||
+                trimmedKey.any { it.code !in 0x21..0x7E }
+            ) {
+                throw LlmException("Missing or invalid API key. Add LLM_API_KEY to local.properties and rebuild the app.")
             }
             forgetOldSignatures(history)
 
             val body = GeminiMapper.buildRequest(history, tools) { signatures[it] }
             val request = Request.Builder()
                 .url("$BASE_URL$model:generateContent")
-                .header("x-goog-api-key", apiKey)
+                .header("x-goog-api-key", trimmedKey)
                 .post(body.toString().toRequestBody("application/json".toMediaType()))
                 .build()
 

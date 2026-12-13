@@ -1,12 +1,18 @@
 package com.example.mobileproject.ui.navigation
 
+import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.mobileproject.agent.AssistantViewModel
+import com.example.mobileproject.agent.AssistantViewModelFactory
 import com.example.mobileproject.ui.addedit.AddEditTaskScreen
+import com.example.mobileproject.ui.assistant.AssistantScreen
 import com.example.mobileproject.ui.details.TaskDetailsScreen
 import com.example.mobileproject.ui.list.TaskListScreen
 import com.example.mobileproject.viewmodel.TaskViewModel
@@ -21,7 +27,8 @@ fun AppNavigation(viewModel: TaskViewModel) {
             TaskListScreen(
                 viewModel = viewModel,
                 onAddClick = { navController.navigate(Routes.addEdit()) },
-                onTaskClick = { id -> navController.navigate(Routes.details(id)) }
+                onTaskClick = { id -> navController.navigate(Routes.details(id)) },
+                onAssistantClick = { navController.navigate(Routes.ASSISTANT) }
             )
         }
 
@@ -46,6 +53,17 @@ fun AppNavigation(viewModel: TaskViewModel) {
                 taskId = taskId,
                 viewModel = viewModel,
                 onEdit = { id -> navController.navigate(Routes.addEdit(id)) },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.ASSISTANT) {
+            val application = LocalContext.current.applicationContext as Application
+            val assistantViewModel: AssistantViewModel = viewModel(
+                factory = AssistantViewModelFactory(application)
+            )
+            AssistantScreen(
+                viewModel = assistantViewModel,
                 onBack = { navController.popBackStack() }
             )
         }

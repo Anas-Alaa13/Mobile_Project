@@ -7,8 +7,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mobileproject.data.Priority
-import com.example.mobileproject.data.Task
 import com.example.mobileproject.viewmodel.TaskViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -19,12 +19,9 @@ fun TaskDetailsScreen(
     onEdit: (Long) -> Unit,
     onBack: () -> Unit
 ) {
-    var task by remember { mutableStateOf<Task?>(null) }
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val task = tasks.firstOrNull { it.id == taskId }
     val context = LocalContext.current
-
-    LaunchedEffect(taskId) {
-        task = viewModel.getTaskById(taskId)
-    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Task Details") }) }

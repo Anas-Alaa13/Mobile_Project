@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +29,7 @@ class AssistantViewModel(
     // Conversation history sent to the LLM. UI messages are kept separately.
     private val history = mutableListOf<ChatMessage>()
     private var activeJob: Job? = null
+    private var currentRequestId = 0L
 
     fun send(text: String) {
         val cleanedText = text.trim()
@@ -44,9 +44,9 @@ class AssistantViewModel(
             )
         }
 
+        val requestId = ++currentRequestId
         _isLoading.value = true
         activeJob = viewModelScope.launch {
-            val thisJob = currentCoroutineContext()[Job]
             try {
                 val answer = agentLoop.run(history)
                 _messages.update { current ->
@@ -69,7 +69,7 @@ class AssistantViewModel(
                 }
             } finally {
                 // A cancelled old request must not change the loading state of a newer request.
-                if (activeJob === thisJob) {
+                if (currentRequestId == requestId) {
                     activeJob = null
                     _isLoading.value = false
                 }
@@ -79,6 +79,7 @@ class AssistantViewModel(
 
     /** Clears both the visible conversation and the LLM conversation history. */
     fun clear() {
+        currentRequestId++
         activeJob?.cancel()
         activeJob = null
         history.clear()

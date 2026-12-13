@@ -25,12 +25,12 @@ class ToolExecutor(private val repository: TaskRepository) {
     }
 
     private suspend fun handleAddTask(args: JSONObject): String {
-        val title = args.optString("title", "").trim()
+        val title = args.optNonNullString("title").trim()
         if (title.isEmpty()) {
             return errorJson("Title must not be blank")
         }
 
-        val description = args.optString("description", "")
+        val description = args.optNonNullString("description")
         val priorityInt = if (args.has("priority") && !args.isNull("priority")) {
             args.optInt("priority", -1)
         } else {
@@ -56,7 +56,7 @@ class ToolExecutor(private val repository: TaskRepository) {
     }
 
     private suspend fun handleListTasks(args: JSONObject): String {
-        val filter = args.optString("filter", "all").lowercase()
+        val filter = args.optNonNullString("filter", "all").lowercase()
         val tasks = repository.getAllTasksOnce()
 
         val filtered = when (filter) {
@@ -73,7 +73,7 @@ class ToolExecutor(private val repository: TaskRepository) {
     }
 
     private suspend fun handleSearchTasks(args: JSONObject): String {
-        val query = args.optString("query", "").trim()
+        val query = args.optNonNullString("query").trim()
         if (query.isEmpty()) {
             return errorJson("Search query must not be blank")
         }
@@ -206,6 +206,9 @@ class ToolExecutor(private val repository: TaskRepository) {
     private fun tasksToJsonArray(tasks: List<Task>): JSONArray = JSONArray().apply {
         tasks.forEach { put(taskToJson(it)) }
     }
+
+    private fun JSONObject.optNonNullString(key: String, fallback: String = ""): String =
+        if (isNull(key)) fallback else optString(key, fallback)
 
     private fun errorJson(message: String): String = JSONObject().apply {
         put("ok", false)

@@ -52,14 +52,15 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         if (title.isBlank()) return
         viewModelScope.launch {
-            dao.updateTask(
-                Task(
-                    id = id,
-                    title = title.trim(),
-                    description = description.trim(),
-                    priority = priority
+            dao.getTaskById(id)?.let { existing ->
+                dao.updateTask(
+                    existing.copy(
+                        title = title.trim(),
+                        description = description.trim(),
+                        priority = priority
+                    )
                 )
-            )
+            }
         }
     }
 

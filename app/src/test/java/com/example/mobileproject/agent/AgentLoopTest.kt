@@ -1,6 +1,6 @@
 package com.example.mobileproject.agent
 
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,7 +10,7 @@ import org.json.JSONObject
 class AgentLoopTest {
 
     @Test
-    fun `returns model text when no tool call is needed`() = runBlocking {
+    fun `returns model text when no tool call is needed`() = runTest {
         val llm = FakeLlmClient(
             mutableListOf(LlmReply.Text("Hello!"))
         )
@@ -25,7 +25,7 @@ class AgentLoopTest {
     }
 
     @Test
-    fun `executes tool then asks model again and returns final text`() = runBlocking {
+    fun `executes tool then asks model again and returns final text`() = runTest {
         val call = ToolCall(
             name = "add_task",
             args = JSONObject("""{"title":"Study Kotlin"}""")
@@ -54,7 +54,7 @@ class AgentLoopTest {
     }
 
     @Test
-    fun `stops after max steps and returns limit message`() = runBlocking {
+    fun `stops after max steps and returns limit message`() = runTest {
         val call = ToolCall("list_tasks", JSONObject())
         val llm = FakeLlmClient(
             MutableList(5) { LlmReply.Calls(listOf(call)) }

@@ -95,4 +95,55 @@ class ToolExecutorTest {
 
         assertFalse(json.optBoolean("ok", true))
     }
+
+    @Test
+    fun `search_tasks returns matching tasks`() = runTest {
+        `when`(repository.searchTasksByTitle("Study")).thenReturn(
+            listOf(Task(id = 3L, title = "Study Android", priority = Priority.HIGH))
+        )
+        val args = JSONObject().put("query", "Study")
+
+        val json = JSONObject(executor.execute(ToolCall("search_tasks", args)))
+
+        assertTrue(json.optBoolean("ok", false))
+        assertEquals(1, json.getJSONArray("tasks").length())
+        assertEquals("Study Android", json.getJSONArray("tasks").getJSONObject(0).getString("title"))
+    }
+
+    @Test
+    fun `complete_task marks existing task completed`() = runTest {
+        val existing = Task(id = 5L, title = "Read", isCompleted = false, priority = Priority.MEDIUM)
+        `when`(repository.getTaskById(5L)).thenReturn(existing)
+        val args = JSONObject().put("id", 5L).put("completed", true)
+
+        val json = JSONObject(executor.execute(ToolCall("complete_task", args)))
+
+        assertTrue(json.optBoolean("ok", false))
+        verify(repository).updateTask(existing.copy(isCompleted = true))
+    }
+
+    @Test
+    fun `update_task updates fields on existing task`() = runTest {
+        val existing = Task(id = 7L, title = "Old", description = "Desc", isCompleted = false, priority = Priority.LOW)
+        `when`(repository.getTaskById(7L)).thenReturn(existing)
+        val args = JSONObject().put("id", 7L).put("title", "New").put("priority", 2)
+
+        val json = JSONObject(executor.execute(ToolCall("update_task", args)))
+
+        assertTrue(json.optBoolean("ok", false))
+        verify(repository).updateTask(existing.copy(title = "New", priority = Priority.HIGH))
+    }
+
+    @Test
+    fun `delete_task deletes existing task`() = runTest {
+        val existing = Task(id = 9L, title = "Temp")
+        `when`(repository.getTaskById(9L)).thenReturn(existing)
+        val args = JSONObject().put("id", 9L)
+
+        val json = JSONObject(executor.execute(ToolCall("delete_task", args)))
+
+        assertTrue(json.optBoolean("ok", false))
+        assertEquals(9L, json.getLong("deletedId"))
+        verify(repository).deleteTask(existing)
+    }
 }
