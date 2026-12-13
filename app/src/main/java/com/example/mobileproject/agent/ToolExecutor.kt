@@ -98,13 +98,18 @@ class ToolExecutor(private val repository: TaskRepository) {
         val existing = repository.getTaskById(id)
             ?: return errorJson("Task with id $id not found")
 
-        val updated = existing.copy(isCompleted = true)
+        val completed = if (args.has("completed") && !args.isNull("completed")) {
+            args.optBoolean("completed", true)
+        } else {
+            true
+        }
+        val updated = existing.copy(isCompleted = completed)
         repository.updateTask(updated)
 
         return JSONObject().apply {
             put("ok", true)
             put("id", existing.id)
-            put("completed", true)
+            put("completed", completed)
         }.toString()
     }
 
